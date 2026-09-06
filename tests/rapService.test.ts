@@ -258,6 +258,31 @@ describe('data layer helpers', () => {
     await snap(itemId, 'exists', 12, sec(NOW - 2000));
     await snap(goldenVariantId, 'exists', 20, sec(NOW - 1000));
 
+    // Pre-aggregated latest_snapshots / latest_old_snapshots: in production
+    // these are populated by runFeed inside the same transaction as the
+    // snapshots insert. The tests populate them directly so that the
+    // listings queries — which now read from these tables — see the same
+    // data the raw history would produce.
+    const latest = async (
+      itemIdArg: number,
+      metric: 'rap' | 'exists',
+      value: number,
+      at: number,
+    ) =>
+      client.db
+        .insert(schema.latestSnapshots)
+        .values({ itemId: itemIdArg, metric, value, capturedAt: new Date(at * 1000) })
+        .onConflictDoUpdate({
+          target: [schema.latestSnapshots.itemId, schema.latestSnapshots.metric],
+          set: { value, capturedAt: new Date(at * 1000) },
+        })
+        .run();
+
+    await latest(itemId, 'rap', 999, sec(NOW - 2000));
+    await latest(itemId, 'exists', 12, sec(NOW - 2000));
+    await latest(goldenVariantId, 'rap', 500, sec(NOW - 1000));
+    await latest(goldenVariantId, 'exists', 20, sec(NOW - 1000));
+
     emptyItemId = await itemsRepo.upsertItem({ collectionName: 'Pets', name: 'Emptycorn' });
   });
 
@@ -350,6 +375,22 @@ describe('chroma detail resolution', () => {
       value: 777,
       capturedAt: new Date(sec(NOW - 1000) * 1000),
     });
+    // Populate latest_snapshots so detail-page reads see the value. In
+    // production this happens inside insertSnapshots; tests bypass that and
+    // write raw rows directly.
+    await client.db
+      .insert(schema.latestSnapshots)
+      .values({
+        itemId: yellow,
+        metric: 'rap',
+        value: 777,
+        capturedAt: new Date(sec(NOW - 1000) * 1000),
+      })
+      .onConflictDoUpdate({
+        target: [schema.latestSnapshots.itemId, schema.latestSnapshots.metric],
+        set: { value: 777, capturedAt: new Date(sec(NOW - 1000) * 1000) },
+      })
+      .run();
   });
 
   it('resolves color itemKeys to the matching chroma variant', async () => {

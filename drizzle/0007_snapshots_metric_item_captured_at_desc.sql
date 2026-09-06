@@ -1,0 +1,1 @@
+DROP INDEX IF EXISTS `snapshots_item_metric_captured_at_desc_idx`;

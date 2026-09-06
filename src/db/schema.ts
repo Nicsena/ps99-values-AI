@@ -1,4 +1,5 @@
-import { sqliteTable, text, integer, uniqueIndex } from 'drizzle-orm/sqlite-core';
+import { sql } from 'drizzle-orm';
+import { sqliteTable, text, integer, uniqueIndex, index, primaryKey } from 'drizzle-orm/sqlite-core';
 
 export const collections = sqliteTable('collections', {
   name: text('name').primaryKey(),
@@ -74,7 +75,10 @@ export const items = sqliteTable(
 
 // Merged market snapshots for both metrics, keyed directly to items rows. The
 // unique index makes duplicate (item, metric, timestamp) rows structurally
-// impossible and serves as the covering index for latest/history/prune queries.
+// impossible. The (metric, item_id, captured_at DESC) composite index lets the
+// listings window function (ROW_NUMBER ... ORDER BY captured_at DESC) and the
+// per-item history ORDER BY captured_at DESC queries use the index directly
+// without a temp B-tree over all rows.
 export const snapshots = sqliteTable(
   'snapshots',
   {
@@ -86,7 +90,50 @@ export const snapshots = sqliteTable(
     value: integer('value').notNull(),
     capturedAt: integer('captured_at', { mode: 'timestamp' }).notNull(),
   },
-  (t) => [uniqueIndex('snapshots_unique_idx').on(t.itemId, t.metric, t.capturedAt)],
+  (t) => [
+    uniqueIndex('snapshots_unique_idx').on(t.itemId, t.metric, t.capturedAt),
+    index('snapshots_metric_item_captured_at_desc_idx').on(
+      t.metric,
+      t.itemId,
+      sql`${t.capturedAt} DESC`,
+    ),
+  ],
+);
+
+// Pre-aggregated "latest value" per (item, metric). Reads from listings,
+// item detail, and similar-items queries become PK joins instead of
+// GROUP BY + MAX + self-join aggregations against snapshots. ~14k rows.
+// Updated in the same runFeed transaction as snapshots inserts.
+export const latestSnapshots = sqliteTable(
+  'latest_snapshots',
+  {
+    itemId: integer('item_id')
+      .notNull()
+      .references(() => items.id, { onDelete: 'cascade' }),
+    metric: text('metric', { enum: ['rap', 'exists'] }).notNull(),
+    value: integer('value').notNull(),
+    capturedAt: integer('captured_at', { mode: 'timestamp' }).notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.itemId, t.metric] })],
+);
+
+// Pre-aggregated "old" value per (item, metric). Used by the listings page
+// to restore existsPerHour (the (+/-N/hr) suffix on the items card) without
+// the original hour_exists CTE. The "old" row is the latest snapshot whose
+// captured_at is at least 1 hour older than the matching latest_snapshots
+// row. The 1-hour gate is enforced by the ON CONFLICT DO UPDATE WHERE clause
+// in the ingest write path.
+export const latestOldSnapshots = sqliteTable(
+  'latest_old_snapshots',
+  {
+    itemId: integer('item_id')
+      .notNull()
+      .references(() => items.id, { onDelete: 'cascade' }),
+    metric: text('metric', { enum: ['rap', 'exists'] }).notNull(),
+    value: integer('value').notNull(),
+    capturedAt: integer('captured_at', { mode: 'timestamp' }).notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.itemId, t.metric] })],
 );
 
 export const appSettings = sqliteTable('app_settings', {
@@ -111,5 +158,9 @@ export type Item = typeof items.$inferSelect;
 export type NewItem = typeof items.$inferInsert;
 export type Snapshot = typeof snapshots.$inferSelect;
 export type NewSnapshot = typeof snapshots.$inferInsert;
+export type LatestSnapshot = typeof latestSnapshots.$inferSelect;
+export type NewLatestSnapshot = typeof latestSnapshots.$inferInsert;
+export type LatestOldSnapshot = typeof latestOldSnapshots.$inferSelect;
+export type NewLatestOldSnapshot = typeof latestOldSnapshots.$inferInsert;
 export type AppSetting = typeof appSettings.$inferSelect;
 export type NewAppSetting = typeof appSettings.$inferInsert;

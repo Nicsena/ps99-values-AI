@@ -187,3 +187,4 @@ Do not preserve known inconsistencies merely because existing code depends on th
 - Favor readability and ease of maintenance over clever or overly abstract implementations.
 - Remove obsolete code when it is made unnecessary by a refactor rather than keeping duplicate implementations without a clear compatibility requirement.
 - Validate external input and data received from upstream APIs before using it.
+- If a grep returns N matches, read all N matches. Don't assume matches in `public/` are dead references or template-rendered; client-side JS may be the consumer. See `ai/plans/database-query-performance.md` §17.4 for the prior miss.

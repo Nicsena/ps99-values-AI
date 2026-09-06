@@ -497,6 +497,10 @@ export interface FilteredItem {
   collectionName: string;
   rap: number | null;
   exists: number | null;
+  /** Per-hour change in exists count over the most recent ~hour. Populated
+   * by `latest_old_snapshots` (see `src/db/queries/latestSnapshotsRepo.ts`).
+   * Returns `null` when the item lacks an "old" reference (no snapshot from
+   * ≥1h ago) or when elapsed time is <10 minutes. */
   existsPerHour: number | null;
   pt: number;
   shiny: boolean;

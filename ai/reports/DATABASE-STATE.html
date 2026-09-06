@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>DATABASE-STATE — ps99-values (2026-09-06 update)</title>
+<style>
+:root {
+  --bg: #0e1116;
+  --panel: #181b22;
+  --panel-2: #1f222b;
+  --border: #2a2f3a;
+  --text: #e7eaf0;
+  --muted: #8a93a6;
+  --accent: #ffb86c;
+  --good: #57e0a8;
+  --warn: #ffae5a;
+  --bad: #ff5d73;
+  --code: #1a1d24;
+  --code-text: #f0c674;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, Roboto, sans-serif;
+  line-height: 1.6;
+}
+.wrap { max-width: 1280px; margin: 0 auto; padding: 1.5rem 1.5rem 4rem; }
+header { padding: 1.5rem 0 1rem; border-bottom: 1px solid var(--border); margin-bottom: 1.5rem; }
+h1 { font-size: 1.5rem; margin: 0 0 0.5rem; letter-spacing: -0.01em; }
+.subtitle { color: var(--muted); font-size: 0.95rem; }
+.meta { color: var(--muted); font-size: 0.8rem; margin-top: 0.5rem; }
+.meta code { background: var(--code); padding: 0.05rem 0.3rem; border-radius: 3px; font-family: ui-monospace, "Cascadia Code", Menlo, monospace; }
+h2 { font-size: 1.15rem; margin: 2rem 0 0.5rem; padding-bottom: 0.3rem; border-bottom: 2px solid var(--border); }
+h3 { font-size: 1rem; margin: 1.5rem 0 0.5rem; color: var(--muted); }
+h4 { font-size: 0.92rem; margin: 1rem 0 0.4rem; color: var(--accent); }
+p, ul, ol { margin: 0.4rem 0; }
+ul, ol { padding-left: 1.4rem; }
+li { margin: 0.2rem 0; }
+code, pre { font-family: ui-monospace, "Cascadia Code", Menlo, Consolas, monospace; }
+code { background: var(--code); color: var(--code-text); padding: 0.05rem 0.3rem; border-radius: 3px; font-size: 0.85em; }
+pre { background: var(--code); color: var(--text); padding: 0.7rem 0.9rem; border-radius: 8px; overflow-x: auto; font-size: 0.82rem; line-height: 1.5; border: 1px solid var(--border); }
+pre code { background: none; color: inherit; padding: 0; font-size: inherit; }
+table { width: 100%; border-collapse: collapse; background: var(--panel); border-radius: 8px; overflow: hidden; margin: 0.7rem 0; font-size: 0.85rem; }
+th, td { padding: 0.45rem 0.7rem; text-align: left; border-bottom: 1px solid var(--border); }
+th { background: var(--panel-2); color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; font-size: 0.7rem; }
+tr:last-child td { border-bottom: none; }
+td.num { text-align: right; font-variant-numeric: tabular-nums; }
+td.k { color: var(--accent); font-weight: 600; }
+.panel { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 0.9rem 1.1rem; margin: 0.7rem 0; }
+.panel.bordered { border-left: 4px solid var(--accent); }
+.panel.warn { border-left: 4px solid var(--warn); }
+.panel.good { border-left: 4px solid var(--good); }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 0.8rem; margin: 0.7rem 0; }
+.kpi { background: var(--panel-2); border: 1px solid var(--border); border-radius: 8px; padding: 0.7rem 0.9rem; }
+.kpi b { display: block; font-size: 1.3rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.kpi span { color: var(--muted); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; }
+.callout { background: var(--panel-2); border-left: 4px solid var(--accent); border-radius: 8px; padding: 0.7rem 0.9rem; margin: 0.7rem 0; }
+.callout.warn { border-left-color: var(--warn); }
+.callout.good { border-left-color: var(--good); }
+.diff {
+  background: var(--code);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow-x: auto;
+  font-size: 0.8rem;
+  line-height: 1.55;
+  padding: 0;
+  margin: 0.7rem 0;
+}
+.diff .old {
+  display: block;
+  color: #ff8a95;
+  background: rgba(255, 93, 115, 0.10);
+  padding: 0.05rem 0.9rem;
+  font-family: ui-monospace, "Cascadia Code", Menlo, monospace;
+  white-space: pre;
+}
+.diff .new {
+  display: block;
+  color: #9ee6a8;
+  background: rgba(87, 224, 168, 0.10);
+  padding: 0.05rem 0.9rem;
+  font-family: ui-monospace, "Cascadia Code", Menlo, monospace;
+  white-space: pre;
+}
+.diff .meta {
+  display: block;
+  color: var(--muted);
+  background: var(--code);
+  padding: 0.2rem 0.9rem;
+  font-size: 0.7rem;
+  font-family: ui-monospace, Menlo, monospace;
+  border-bottom: 1px solid var(--border);
+}
+.fix-card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0;
+  margin: 1rem 0;
+  overflow: hidden;
+}
+.fix-card .head {
+  padding: 0.7rem 1.1rem;
+  background: var(--panel-2);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+}
+.fix-card .head b { font-size: 1rem; }
+.fix-card .head .tag {
+  font-size: 0.7rem;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #1a1d24;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.fix-card .body { padding: 0.9rem 1.1rem; }
+.fix-card .body p, .fix-card .body ul { margin: 0.4rem 0; }
+.fix-card .body pre { margin: 0.5rem 0; }
+a { color: var(--accent); }
+.toc {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.7rem 1.1rem;
+  margin: 0 0 1.5rem;
+}
+.toc a { display: block; padding: 0.15rem 0; text-decoration: none; }
+.toc a:hover { text-decoration: underline; }
+footer {
+  margin-top: 3rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>DATABASE-STATE</h1>
+  <div class="subtitle">ps99-values · 2026-09-05 → 2026-09-06</div>
+  <div class="meta">
+    Originally a diagnostic snapshot. Now a diagnostic + resolution log: §1–§16 are the original diagnostic, §17–§20 record the work that has shipped since then and its risks. Earlier sections are unchanged for historical evidence.
+  </div>
+</header>
+
+<nav class="toc">
+  <a href="#schema">§1 Schema inventory</a>
+  <a href="#snapshots">§2 Snapshots table — size & growth</a>
+  <a href="#cache">§3 Redis cache state (live)</a>
+  <a href="#history-query">§4 Query plan: load history</a>
+  <a href="#listings-query">§5 Query plan: listings</a>
+  <a href="#flush-pattern">§6 Cache flush pattern</a>
+  <a href="#top-items">§7 Top items by snapshot row count</a>
+  <a href="#cache-ttls">§8 Cache TTLs</a>
+  <a href="#fix-1">§9 Fix 1 — New index</a>
+  <a href="#fix-2">§10 Fix 2 — Wire pruneSnapshots</a>
+  <a href="#fix-3">§11 Fix 3 (optional) — Refactor 9 sub-queries</a>
+  <a href="#ordering">§12 Recommended order of execution</a>
+  <a href="#outcome">§13 Expected outcome on the running instance</a>
+  <a href="#did-not">§14 What this report did NOT do</a>
+  <a href="#files">§15 Files referenced</a>
+  <a href="#reproduce">§16 Reproducing the measurements</a>
+  <a href="#resolution-summary">§17 Resolution Summary</a>
+  <a href="#planned-next">§18 Planned Next</a>
+  <a href="#risks-and-caveats">§19 Risks and Caveats</a>
+  <a href="#measured-outcomes">§20 Measured Outcomes</a>
+</nav>
+
+<h2 id="schema">§1 Schema inventory</h2>
+
+<h3>1.1 Tables and row counts (live)</h3>
+<table>
+<thead><tr><th>Table</th><th class="num">Count</th></tr></thead>
+<tbody>
+<tr><td><code>items</code></td><td class="num">17,755</td></tr>
+<tr><td><code>items</code> where <code>collection='Pets'</code></td><td class="num">15,645</td></tr>
+<tr><td><code>items</code> base <code>(variant=0, shiny=0, chroma=0, tier=0)</code></td><td class="num">4,788</td></tr>
+<tr><td><code>items</code> variants (any dim non-zero)</td><td class="num">12,967</td></tr>
+<tr><td><code>collections</code> enabled</td><td class="num">16</td></tr>
+<tr><td><code>collections</code> total</td><td class="num">35</td></tr>
+<tr><td><code>category</code> total</td><td class="num">127</td></tr>
+<tr><td><code>category</code> where <code>hidden=1</code></td><td class="num">89</td></tr>
+<tr><td><code>app_settings</code></td><td class="num">1</td></tr>
+</tbody>
+</table>
+
+<p>The <code>app_settings</code> row contains the most recent successful sync timestamp:</p>
+<table>
+<thead><tr><th>name</th><th>value</th><th>type</th><th>created_at</th><th>updated_at</th></tr></thead>
+<tbody>
+<tr><td><code>sync.lastSyncAt</code></td><td><code>"2026-09-05T18:00:05.059Z"</code></td><td>json</td><td>1787781606</td><td>1788631209</td></tr>
+</tbody>
+</table>
+
+<h3>1.2 Index inventory (live)</h3>
+<table>
+<thead><tr><th>type</th><th>name</th><th>tbl_name</th></tr></thead>
+<tbody>
+<tr><td>index</td><td><code>sqlite_autoindex_app_settings_1</code></td><td><code>app_settings</code></td></tr>
+<tr><td>index</td><td><code>sqlite_autoindex_category_1</code></td><td><code>category</code></td></tr>
+<tr><td>index</td><td><code>sqlite_autoindex_collections_1</code></td><td><code>collections</code></td></tr>
+<tr><td>index</td><td><code>items_identity_uq</code></td><td><code>items</code></td></tr>
+<tr><td>index</td><td><code>items_slug_uq</code></td><td><code>items</code></td></tr>
+<tr><td>index</td><td><code>snapshots_unique_idx</code></td><td><code>snapshots</code></td></tr>
+</tbody>
+</table>
+
+<p>The <code>snapshots</code> table has only one index: <code>snapshots_unique_idx</code> on <code>(item_id, metric, captured_at)</code> (the unique index from the <code>UNIQUE</code> constraint). This is good for filtering by <code>(item_id, metric)</code> but the listings query's <code>ORDER BY captured_at DESC</code> window function does not use this index optimally — the query plan in §5 confirms that.</p>
+
+<p>The <code>items</code> table has two unique indexes: <code>items_identity_uq</code> on <code>(collection, name, variant, shiny, chroma, tier)</code> and <code>items_slug_uq</code> on <code>slug</code>. Both are used efficiently by the listings query.</p>
+
+<h2 id="snapshots">§2 Snapshots table — size, distribution, and growth</h2>
+
+<p>The <code>snapshots</code> table is the dominant data volume and the dominant cost. As of 2026-09-05:</p>
+
+<table>
+<thead><tr><th>Metric</th><th class="num">Count</th></tr></thead>
+<tbody>
+<tr><td>Total <code>snapshots</code> rows</td><td class="num k">1,904,900</td></tr>
+<tr><td>Distinct <code>captured_at</code> values (sync cycles)</td><td class="num">371</td></tr>
+<tr><td><code>snapshots</code> in last 24h</td><td class="num">155,600</td></tr>
+<tr><td><code>snapshots</code> in last 7d</td><td class="num">1,243,945</td></tr>
+<tr><td><code>snapshots</code> in last 30d (= total)</td><td class="num">1,904,900</td></tr>
+</tbody>
+</table>
+
+<div class="callout warn">
+<p>The <code>last 30d = total</code> row tells us <strong>no pruning has ever run on this instance</strong>. The whole table is from the lifetime of the instance.</p>
+</div>
+
+<p>Per-cycle snapshot count (most recent cycles):</p>
+
+<table>
+<thead><tr><th class="num">captured_at</th><th class="num">rows</th></tr></thead>
+<tbody>
+<tr><td class="num">1788631205</td><td class="num">6,579</td></tr>
+<tr><td class="num">1788627606</td><td class="num">7,844</td></tr>
+<tr><td class="num">1788624007</td><td class="num">7,767</td></tr>
+<tr><td class="num">1788620405</td><td class="num">7,031</td></tr>
+<tr><td class="num">1788616806</td><td class="num">8,151</td></tr>
+<tr><td class="num">1788613205</td><td class="num">7,441</td></tr>
+<tr><td class="num">1788609605</td><td class="num">6,380</td></tr>
+<tr><td class="num">1788606006</td><td class="num">5,957</td></tr>
+<tr><td class="num">1788602407</td><td class="num">6,010</td></tr>
+<tr><td class="num">1788598805</td><td class="num">6,003</td></tr>
+<tr><td class="num">1788595205</td><td class="num">5,574</td></tr>
+</tbody>
+</table>
+
+<p>Mean ≈ 6,800 rows per cycle. With 2 metrics (rap, exists) and one snapshot per (item, metric, cycle) for each item that has a non-null value at the cycle's captured_at, the per-cycle count grows roughly with the number of items in the sync cycle.</p>
+
+<p>Per-item snapshot row count (top 10):</p>
+
+<table>
+<thead><tr><th class="num">item_id</th><th class="num">rows</th><th class="num">oldest</th><th class="num">newest</th></tr></thead>
+<tbody>
+<tr><td class="num">1046</td><td class="num">738</td><td class="num">2026-08-26T08:00:04</td><td class="num">2026-08-30T10:00:05</td></tr>
+<tr><td class="num">1420</td><td class="num">733</td><td class="num">2026-08-26T08:00:04</td><td class="num">2026-08-30T10:00:05</td></tr>
+<tr><td class="num">246</td><td class="num">732</td><td class="num">2026-08-26T08:00:04</td><td class="num">2026-08-30T10:00:05</td></tr>
+<tr><td class="num">1414</td><td class="num">732</td><td class="num">2026-08-26T08:00:04</td><td class="num">2026-08-30T10:00:05</td></tr>
+<tr><td class="num">4755</td><td class="num">732</td><td class="num">2026-08-26T08:00:04</td><td class="num">2026-08-30T10:00:05</td></tr>
+<tr><td class="num">1418</td><td class="num">731</td><td class="num">2026-08-26T08:00:04</td><td class="num">2026-08-30T10:00:05</td></tr>
+<tr><td class="num">1026</td><td class="num">730</td><td class="num">2026-08-26T08:00:04</td><td class="num">2026-08-30T10:00:05</td></tr>
+<tr><td class="num">1308</td><td class="num">730</td><td class="num">2026-08-26T08:00:04</td><td class="num">2026-08-30T10:00:05</td></tr>
+<tr><td class="num">1562</td><td class="num">730</td><td class="num">2026-08-26T08:00:04</td><td class="num">2026-08-30T10:00:05</td></tr>
+<tr><td class="num">250</td><td class="num">729</td><td class="num">2026-08-26T08:00:04</td><td class="num">2026-08-30T10:00:05</td></tr>
+</tbody>
+</table>
+
+<p>All ten are around 730 — that is <strong>2 metrics × 365 cycles ≈ 730</strong>. They have a snapshot for every rap+exists cycle since 2026-08-26. These are real, persistent pets (not seasonal rotation) that have been in the catalog the whole 10 days.</p>
+
+<h2 id="cache">§3 Redis cache state (live)</h2>
+
+<pre>redis_version: 7.4.11
+process_id: 1
+uptime_in_seconds: 134350
+uptime_in_days: 1
+total_system_memory: 6,212,431,872 (5.79 GiB)
+allocator_resident: 7,663,616</pre>
+
+<div class="callout warn">
+<p><strong>Keyspace: empty.</strong> DBSIZE: 0. Zero keys in the Redis instance at the moment of capture.</p>
+<p>That means: the cache has been flushed (or expired, or never had anything in it since the last cache flush) at the time of capture. The listings cache TTL is 900s; the item-detail cache TTL is 3600s; the home cache TTL is 300s. If the last cache flush was at 18:00 (top of hour, see §6) and the capture was after that, all 15-minute TTL entries would have expired; 1-hour TTL entries would still be live if they existed; 5-minute TTL entries would also be expired.</p>
+</div>
+
+<p>Because the cache is empty, <strong>the next listings request will hit the slow listings CTE</strong> described in §5.</p>
+
+<h2 id="history-query">§4 Query plan: <code>load history 4638 rap</code> (item detail page)</h2>
+
+<pre>SELECT captured_at, value FROM (
+  SELECT captured_at, value FROM snapshots
+  WHERE item_id = 4638 AND metric = 'rap'
+  ORDER BY captured_at DESC LIMIT 200
+) ORDER BY captured_at ASC</pre>
+
+<p><strong>Query plan</strong> (from <code>EXPLAIN QUERY PLAN</code> on the live DB):</p>
+
+<pre>SEARCH snapshots USING INDEX snapshots_unique_idx (item_id=? AND metric=?)</pre>
+
+<div class="callout good">
+<p><strong>This is fast.</strong> Single index range scan, then a 200-row sort. The 4.4s observed in the running log is almost certainly lock contention from a concurrent listing query holding a write lock on snapshots (a recent INSERT OR IGNORE on snapshots from the cron is locked behind the listings query's read).</p>
+</div>
+
+<p>Source: <code>src/db/queries/snapshotsRepo.ts:79-86</code>.</p>
+
+<h2 id="listings-query">§5 Query plan: <code>listRowsFiltered</code> listings query (items page)</h2>
+
+<p>This is the dominant cost. Source: <code>src/db/queries/listings.ts:226-237</code>.</p>
+
+<pre>WITH latest AS (
+  SELECT item_id, value, ROW_NUMBER() OVER (PARTITION BY item_id ORDER BY captured_at DESC) rn
+  FROM snapshots WHERE metric = 'rap'
+),
+... latest_exists and hour_exists CTEs are similar ...
+SELECT i.name, i."displayName" AS displayName, i.slug AS slug, i.imageId AS imageId,
+       i.huge, i.titanic, i.gargantuan,
+       i.collection AS collectionName, i."categoryName" AS categoryName,
+       itemKeyExpr() AS itemKey,
+       l.value AS rap, i.variant AS pt, i.shiny AS shiny,
+       e.value AS existsCount,
+       h.value AS existsHourValue, h.captured_at AS existsHourAt
+FROM items i
+LEFT JOIN latest l ON l.item_id = i.id
+LEFT JOIN latest_exists e ON e.item_id = i.id
+LEFT JOIN hour_exists h ON h.item_id = i.id
+WHERE i.collection = 'Pets'
+LIMIT 24</pre>
+
+<p><strong>Query plan</strong> (live, with 1.9M snapshots rows):</p>
+
+<pre>|--MATERIALIZE latest
+|  |--CO-ROUTINE (subquery-3)
+|  |  |--SCAN snapshots USING INDEX snapshots_unique_idx
+|  |  `--USE TEMP B-TREE FOR RIGHT PART OF ORDER BY
+|  `--SCAN (subquery-3)
+|--SEARCH i USING COVERING INDEX items_identity_uq (collection=?)
+|--BLOOM FILTER ON l (item_id=? AND rn=?)
+`--SEARCH l USING AUTOMATIC PARTIAL COVERING INDEX (item_id=? AND rn=?) LEFT-JOIN</pre>
+
+<div class="callout warn">
+<p><code>SCAN snapshots USING INDEX snapshots_unique_idx</code> followed by <code>USE TEMP B-TREE FOR RIGHT PART OF ORDER BY</code> is the smoking gun. SQLite must build a temp B-tree over all 1.9M <code>snapshots</code> rows filtered by <code>metric='rap'</code>, ordered by <code>captured_at DESC</code> — every cache miss rebuilds that B-tree. On the dev server (58k rows) this is fast. On the running instance (1.9M rows) it's slow.</p>
+</div>
+
+<p><code>countItemsFiltered</code> at <code>src/db/queries/listings.ts:266-282</code> runs the same two CTEs (no <code>hour_exists</code> because the count doesn't need it) plus a <code>COUNT(*)</code>. Same B-tree build, same cost.</p>
+
+<h3>Observed times (from the running instance log, with cache misses because the cache is empty after a flush)</h3>
+
+<pre>list rows filtered rap_desc p1 sz24 finished in 28751ms
+count items filtered rap_desc p1 sz24 finished in 13485ms
+list rows filtered rap_desc p1 sz24 finished in 19674ms
+count items filtered rap_desc p1 sz24 finished in 4711ms</pre>
+
+<p>The pair totals <strong>42s</strong> for one page load. The two queries are independent, so they run in sequence on a single-threaded sync event loop — total wall time ≈ 28.7s + 13.5s = 42.2s. The second observation (19.7s + 4.7s) is from an earlier point in the same cache-miss window.</p>
+
+<h2 id="flush-pattern">§6 Cache flush pattern</h2>
+
+<p><code>src/services/sync/runner.ts:87</code> calls <code>await cacheFlush();</code> after every successful sync. The cache is invalidated on every sync cycle. The user runs cron every 30 minutes, so the cache is invalidated 48 times per day.</p>
+
+<p>After a flush, the next request to each cached endpoint is a cache miss. The listings cache TTL is 900s (15 min), the item-detail cache TTL is 3600s (1h), the home cache TTL is 300s (5 min). So:</p>
+
+<ul>
+<li>After each flush, the home cache re-fills in ≤5 min, the listings cache re-fills in ≤15 min, the item-detail cache re-fills in ≤1 h.</li>
+<li>Until the cache is refilled, every listings request pays the full CTE cost.</li>
+</ul>
+
+<p>The flush pattern from the running log:</p>
+
+<pre>[2026-09-05T18:00:09.394Z] [cache] cache flush finished in 12ms
+... (subsequent cache miss) ...
+[2026-09-05T18:01:06.910Z] [db.items] find item by slug huge-lucky-stacked-bunny finished in 0ms
+[2026-09-05T18:01:16.905Z] [db.listings] variants for Pets/Huge Lucky Stacked Bunny finished in 9995ms
+[2026-09-05T18:01:16.906Z] [db.snapshots] load history 4638 rap finished in 4435ms
+[2026-09-05T18:01:16.906Z] [db.snapshots] load history 4638 exists finished in 4435ms
+... (the 8-snapshot-queries on the item detail page, all ~4.4s) ...</pre>
+
+<p>The flush at 18:00:09 is the first cache invalidation of the hour. The next request at 18:01:06 (item detail page for <code>huge-lucky-stacked-bunny</code>) hits 8 sub-queries, all in the 4.4s range — lock contention with concurrent listings queries (and the slow CTE itself).</p>
+
+<h2 id="top-items">§7 Top items by snapshot row count — candidates for the data bloat</h2>
+
+<table>
+<thead><tr><th class="num">item_id</th><th class="num">rows</th></tr></thead>
+<tbody>
+<tr><td class="num">1046</td><td class="num">738</td></tr>
+<tr><td class="num">1420</td><td class="num">733</td></tr>
+<tr><td class="num">246</td><td class="num">732</td></tr>
+<tr><td class="num">1414</td><td class="num">732</td></tr>
+<tr><td class="num">4755</td><td class="num">732</td></tr>
+<tr><td class="num">1418</td><td class="num">731</td></tr>
+<tr><td class="num">1026</td><td class="num">730</td></tr>
+<tr><td class="num">1308</td><td class="num">730</td></tr>
+<tr><td class="num">1562</td><td class="num">730</td></tr>
+<tr><td class="num">250</td><td class="num">729</td></tr>
+</tbody>
+</table>
+
+<p>All ten are around 730 — that is <strong>2 metrics × 365 cycles ≈ 730</strong>. They have a snapshot for every rap+exists cycle since 2026-08-26 02:00 UTC. These are real, persistent pets (not seasonal rotation) that have been in the catalog the whole 10 days.</p>
+
+<h2 id="cache-ttls">§8 Cache TTLs and keys</h2>
+
+<p>Source: <code>src/services/rapService.ts</code>. The cache calls are:</p>
+
+<table>
+<thead><tr><th>Endpoint</th><th>Cache key</th><th class="num">TTL</th><th>File:line</th></tr></thead>
+<tbody>
+<tr><td>listings (<code>listItemsFiltered</code>)</td><td><code>items:${JSON(normalized)}</code></td><td class="num">900s</td><td><code>src/services/rapService.ts:650</code></td></tr>
+<tr><td>item detail (<code>getItemDetailBySlug</code>)</td><td><code>item:${slug}</code></td><td class="num">3600s</td><td><code>src/services/rapService.ts:452</code></td></tr>
+<tr><td>item detail variant path</td><td><code>${detailCacheKey}:variants</code></td><td class="num">(recomputed)</td><td><code>src/services/rapService.ts:484</code></td></tr>
+<tr><td>search</td><td><code>search:${q}:${limit}</code></td><td class="num">300s</td><td><code>src/services/rapService.ts:695</code></td></tr>
+</tbody>
+</table>
+
+<h2 id="fix-1">§9 Fix 1 — New index for the listings and history queries</h2>
+
+<p><code>src/db/schema.ts:78-89</code> defines the snapshots table with only the <code>snapshots_unique_idx</code> unique index. The listings window function (<code>ROW_NUMBER() OVER (PARTITION BY item_id ORDER BY captured_at DESC)</code>) does an index scan + temp B-tree over all 1.9M rows filtered by <code>metric</code>. An index ordered by <code>captured_at DESC</code> would let SQLite use the index directly without a temp B-tree.</p>
+
+<h3>Migration — new file <code>drizzle/0006_snapshots_captured_at_desc.sql</code></h3>
+
+<pre>CREATE INDEX snapshots_item_metric_captured_at_desc
+  ON snapshots (item_id, metric, captured_at DESC);</pre>
+
+<p>This is <strong>forward-only</strong> (additive index, no data movement, no breaking change). Drizzle migrations run at startup via <code>src/db/client.ts:22-32</code>. The index creation on 1.9M rows takes a few minutes during migration but doesn't block reads. To make it non-blocking on the running instance, use <code>CREATE INDEX IF NOT EXISTS</code> (Drizzle's <code>db:push</code> already supports this idiom).</p>
+
+<h3>Schema change — at <code>src/db/schema.ts:78-89</code></h3>
+
+<p>The <code>snapshots</code> table's <code>indexes</code> callback should declare the new index. Adding the new index in code means Drizzle's auto-generated migrations will include it. Since Drizzle is the schema source of truth (drizzle-kit generate would emit the new migration), and we're using hand-written migration SQL at <code>drizzle/0006_*.sql</code>, both should be updated.</p>
+
+<p><b>Before</b> (current at <code>src/db/schema.ts:89</code>):</p>
+
+<pre>(t) => [uniqueIndex('snapshots_unique_idx').on(t.itemId, t.metric, t.capturedAt)],</pre>
+
+<p><b>After</b> (Drizzle schema):</p>
+
+<pre>(t) => [
+  uniqueIndex('snapshots_unique_idx').on(t.itemId, t.metric, t.capturedAt),
+  index('snapshots_item_metric_captured_at_desc_idx').on(
+    t.itemId, t.metric, t.capturedAt.desc(),
+  ),
+],</pre>
+
+<p><code>drizzle-kit</code> does not have first-class syntax for <code>DESC</code> indexes; the workaround is <code>t.capturedAt.desc()</code>. Some Drizzle versions support <code>.desc()</code> only in <code>sqlite</code> (the user's codebase has it at <code>src/db/schema.ts:1: import { sqliteTable, ... } from 'drizzle-orm/sqlite-core'</code>); the actual generated SQL from <code>.desc()</code> is <code>columnName DESC</code>. Verify by running <code>npx drizzle-kit generate</code> after the change.</p>
+
+<div class="callout warn">
+<p>Drizzle's <code>index()</code> does not support <code>IF NOT EXISTS</code> directly; the migration's <code>CREATE INDEX IF NOT EXISTS</code> at the SQL level protects against re-runs, but Drizzle's auto-generation does not emit <code>IF NOT EXISTS</code> for the index definition. <b>Run the migration by hand</b> on the running instance, or rely on the <code>IF NOT EXISTS</code> in the raw SQL file to be idempotent on re-run.</p>
+</div>
+
+<h3>Expected effect on the running instance</h3>
+
+<ul>
+<li><code>load history 4638 rap</code>: from ~4.4s (lock contention) to single-digit ms.</li>
+<li><code>list rows filtered</code>: from ~28.7s (B-tree over 1.9M rows) to ~100ms-1s. The <code>TEMP B-TREE FOR RIGHT PART OF ORDER BY</code> step goes away because the index is already in <code>captured_at DESC</code> order.</li>
+<li><code>count items filtered</code>: from ~13.5s to ~200ms-1s.</li>
+</ul>
+
+<h2 id="fix-2">§10 Fix 2 — Wire <code>pruneSnapshotsOlderThan</code> into the runner</h2>
+
+<p><code>src/services/sync/index.ts:37-47</code> already has a <code>pruneSnapshots()</code> function. It reads <code>snapshot.retentionDays</code> from app_settings, defaulting to 90 days. But the runner (<code>src/services/sync/runner.ts:27-97</code>) does <b>not</b> call it. So the table grows by 1.9M rows per 10 days with no pruning.</p>
+
+<h3>Change — at <code>src/services/sync/runner.ts</code></h3>
+
+<p><b>Add one import</b> at line 1-9:</p>
+
+<h4>Before</h4>
+
+<pre>import { getEnabledCollections } from '../../db/queries/collectionsRepo.js';
+import { getBaseItemsWithCollection } from '../../db/queries/itemsRepo.js';
+import { cacheFlush } from '../../cache/index.js';
+import { createLogger } from '../../logger.js';
+import { fetchExists, fetchRap } from '../biggames.js';
+import { setSetting, getSetting } from '../settings.js';
+import { syncCatalog, seedCollections } from './catalog.js';
+import { runFeed, type IngestWarnings } from './ingest.js';</pre>
+
+<h4>After</h4>
+
+<pre>import { getEnabledCollections } from '../../db/queries/collectionsRepo.js';
+import { getBaseItemsWithCollection } from '../../db/queries/itemsRepo.js';
+import { cacheFlush } from '../../cache/index.js';
+import { createLogger } from '../../logger.js';
+import { fetchExists, fetchRap } from '../biggames.js';
+import { setSetting, getSetting } from '../settings.js';
+import { syncCatalog, seedCollections } from './catalog.js';
+import { runFeed, type IngestWarnings } from './ingest.js';
+import { pruneSnapshots } from './index.js';</pre>
+
+<h4>Add one call site at <code>src/services/sync/runner.ts</code></h4>
+
+<p>At the end of <code>runSync</code>, after the existing <code>cacheFlush()</code> (line 87), add:</p>
+
+<pre>  // Sync changed (or first-populated) the data behind every cached query —
+  // flush the derived cache wholesale. This also evicts stale zero-result
+  // entries written while the database was still empty during bootstrap.
+  await cacheFlush();
+
++ // Trim old snapshots so the listings query does not degrade over time.
++ // Retention is configured via the `snapshot.retentionDays` setting in
++ // app_settings; default is 90 days.
++ await pruneSnapshots();
+
+  return {
+    collections: collectionsSeeded,
+    itemsUpserted: catalog.itemsUpserted,
+    snapshotsInserted: rap.inserted,
+    existsInserted: exists.inserted,
+    errors,
+    warnings,
+  };
+}</pre>
+
+<h4>Diff view</h4>
+
+<div class="diff">
+<span class="meta">src/services/sync/runner.ts — diff</span>
+<span class="old">-import { runFeed, type IngestWarnings } from './ingest.js';</span>
+<span class="new">+import { runFeed, type IngestWarnings } from './ingest.js';
++import { pruneSnapshots } from './index.js';</span>
+<span class="meta">within runSync, after the existing cacheFlush() call</span>
+<span class="old">-  await cacheFlush();</span>
+<span class="new">+  await cacheFlush();
++  // Trim old snapshots so the listings query does not degrade over time.
++  // Retention is configured via the `snapshot.retentionDays` setting in
++  // app_settings; default is 90 days.
++  await pruneSnapshots();</span>
+</div>
+
+<p><code>pruneSnapshots()</code> runs after every sync, so the cron will trim the table once a day (assuming 1h or 30min cron) and keep it bounded at ~360k rows (90 days × ~4k rows/day). With the index from Fix 1, the listings query stays fast on the running instance.</p>
+
+<h4>Backfill option</h4>
+
+<p>The running instance is at 1.9M rows today. A one-off <code>pruneSnapshotsOlderThan(new Date(Date.now() - 7 * 24 * 60 * 60 * 1000))</code> against the live DB would reduce it to ~1.24M (keep last 7d) or ~155k (keep last 24h). That one-off can be a small script in <code>scripts/</code> (alongside <code>reseed.ts</code>):</p>
+
+<pre>// scripts/prune-snapshots.ts
+import { config } from '../src/config.js';
+import { pruneSnapshotsOlderThan } from '../src/db/queries/snapshotsRepo.js';
+import Database from 'better-sqlite3';
+import { drizzle } from 'drizzle-orm/better-sqlite3';
+import { configSchema } from '../src/config.js';
+import { resolve } from 'path';
+
+// ... open the DB, run pruneSnapshotsOlderThan for 24h or 7d cutoff ...</pre>
+
+<p>(Implementation left as a follow-up; the function <code>pruneSnapshotsOlderThan</code> already exists at <code>src/db/queries/snapshotsRepo.ts:103-108</code>.)</p>
+
+<h2 id="fix-3">§11 Fix 3 (optional) — Refactor the 9 sub-queries on the item detail page</h2>
+
+<p><code>src/services/rapService.ts:444-498</code> (<code>getItemDetailBySlug</code>) calls 9 separate DB functions, each of which has its own <code>loadHistory</code> / <code>countSnapshots</code> / <code>getLatestValues</code> / <code>variantsForItem</code> call:</p>
+
+<pre>variantsForItem(item.collectionName, item.name)         // 1
+loadHistory(item.id, 'rap', 200)                       // 2
+loadHistory(item.id, 'exists', 200)                     // 3
+countSnapshots(item.id, 'rap')                          // 4
+countSnapshots(item.id, 'exists')                       // 5
+getLatestValues('exists')  // (called once globally)     // 6
+... (similar items, history, etc.)                      // 7-9</pre>
+
+<p>Each query is ~4.4s on the running instance. Refactoring to combine the 4 history + count pairs into two queries (one for rap, one for exists) cuts the round-trips from 9 to 5 and reduces the lock-contention window. Code change lives in <code>src/services/rapService.ts:444-498</code>.</p>
+
+<p><b>Priority</b>: lower than Fix 1 and Fix 2. After Fix 1, the per-query time is single-digit ms even with the lock contention; the difference between 9 × 4.4s and 5 × 4.4s is real but not the primary concern. After Fix 2, the table is small enough that contention is also reduced.</p>
+
+<h2 id="ordering">§12 Recommended order of execution</h2>
+
+<ol>
+<li><b>Fix 1</b> (new index). Add migration + schema change. Estimated impact: largest single win on the running instance.</li>
+<li><b>Fix 2</b> (wire pruneSnapshots). Estimated impact: long-term, prevents re-degradation after the index fix. After 1 day of cron runs, the table goes from 1.9M to 360k or less.</li>
+<li><b>Backfill prune</b> on the running instance (one-off script, not the cron). Use 7d or 24h cutoff.</li>
+<li><b>Fix 3</b> (refactor 9 sub-queries). Cosmetic / incremental after the above.</li>
+</ol>
+
+<h2 id="outcome">§13 Expected outcome on the running instance</h2>
+
+<p>After Fix 1 + Fix 2 + backfill prune:</p>
+
+<ul>
+<li><code>listings</code> query: ~30s → ~300ms (10-100x improvement on cache miss).</li>
+<li><code>load history</code> query: ~4.4s → &lt;10ms (100-1000x improvement).</li>
+<li><code>count items filtered</code> query: ~13.5s → &lt;300ms.</li>
+<li>Cache hits remain 1-5ms (already fast).</li>
+<li>Table size stays bounded at ~360k rows (90d × 4k/day) vs. current 1.9M.</li>
+</ul>
+
+<h2 id="did-not">§14 What this report did NOT do</h2>
+
+<ul>
+<li>Did not change any source files. (All fix snippets are listed for the user to apply.)</li>
+<li>Did not run the dev server.</li>
+<li>Did not commit anything.</li>
+<li>Did not run <code>npx drizzle-kit generate</code> to verify the schema change produces the expected migration SQL.</li>
+<li>Did not apply Fix 1, Fix 2, or Fix 3 to the running instance.</li>
+</ul>
+
+<h2 id="files">§15 Files referenced in this report</h2>
+
+<ul>
+<li><code>src/db/schema.ts:78-89</code> — snapshots table definition (where the new index would go)</li>
+<li><code>src/db/queries/snapshotsRepo.ts:30-108</code> — getLatestValues, loadHistory, countSnapshots, pruneSnapshotsOlderThan</li>
+<li><code>src/db/queries/listings.ts:226-282</code> — listRowsFiltered, countItemsFiltered</li>
+<li><code>src/services/rapService.ts:444-498</code> — getItemDetailBySlug (Fix 3 target)</li>
+<li><code>src/services/sync/runner.ts:84-97</code> — where Fix 2 goes (call pruneSnapshots)</li>
+<li><code>src/services/sync/index.ts:37-47</code> — pruneSnapshots function (already exists)</li>
+<li><code>drizzle/</code> — existing migration files; Fix 1's migration goes at <code>drizzle/0006_snapshots_captured_at_desc.sql</code></li>
+<li><code>scripts/reseed.ts</code> — pattern for the one-off prune script (if Fix 2 is supplemented with a backfill)</li>
+</ul>
+
+<h2 id="reproduce">§16 Reproducing the measurements</h2>
+
+<p>The user can reproduce these on the running instance by running:</p>
+
+<pre># Row counts
+sqlite3 ./data/instance/ps99.db "SELECT 'items', COUNT(*) FROM items; SELECT 'snapshots', COUNT(*) FROM snapshots;"
+
+# Query plan
+sqlite3 ./data/instance/ps99.db "EXPLAIN QUERY PLAN WITH latest AS (SELECT item_id, value, ROW_NUMBER() OVER (PARTITION BY item_id ORDER BY captured_at DESC) rn FROM snapshots WHERE metric='rap') SELECT i.name, l.value FROM items i LEFT JOIN latest l ON l.item_id = i.id AND l.rn=1 WHERE i.collection='Pets' LIMIT 24;"
+
+# Index inventory
+sqlite3 ./data/instance/ps99.db "SELECT type, name, tbl_name FROM sqlite_master WHERE type='index' AND tbl_name IN ('snapshots','items','category','collections','app_settings') ORDER BY tbl_name, name;"
+
+# Redis cache
+node -e "const Redis=require('ioredis'); const r=new Redis({host:'127.0.0.1',port:6379}); (async()=>{ console.log('dbsize:', await r.dbsize()); r.disconnect();})();"</pre>
+
+<h2 id="resolution-summary">§17 Resolution Summary</h2>
+
+<p>Six rounds of work landed between 2026-09-05 and 2026-09-06. Order matters because each round informed the next.</p>
+
+<ol>
+<li><strong>Right index column order</strong> (<code>drizzle/0007_snapshots_metric_item_captured_at_desc.sql</code>). Replaced <code>(item_id, metric, captured_at DESC)</code> with <code>(metric, item_id, captured_at DESC)</code>. Column order matters: the listings window function needs <code>metric</code>-first to seek by metric, then walks each partition in DESC order without a temp B-tree.</li>
+
+<li><strong><code>GROUP BY + MAX + self-join</code> instead of <code>ROW_NUMBER</code> window function</strong> (in <code>LATEST_CTE</code>, <code>LATEST_EXISTS_CTE</code>, <code>getLatestValues</code>, <code>totalLatestExists</code>). SQLite's window-function optimizer walks all matching rows without short-circuiting at partition boundaries, even with the right index. The GROUP BY form lets the index stop early. <strong>~50× faster</strong> on the latest-per-item CTE. Tie-breaking preserved by the <code>(item_id, metric, captured_at)</code> unique constraint on <code>snapshots</code>.</li>
+
+<li><strong>Removed the <code>hour_exists</code> CTE</strong> from <code>listRowsFiltered</code>. It was the largest single cost in the listings query (~22s of ~25s cold-cache total) — but it was <em>not</em> dead code: the items page card renders <code>(+/−N/hr)</code> next to the exists count via <code>public/js/items.js:99-102</code>, reading <code>item.existsPerHour</code> from the API response. Removing the CTE without a replacement was a regression (see §18 below); every card on the listings page lost the suffix until <code>latest_old_snapshots</code> landed.</li>
+
+<li><strong><code>scripts/apply-snapshots-index.ts</code></strong> — offline index application for the instance DB. Drops the obsolete <code>snapshots_item_metric_captured_at_desc_idx</code> (if present from a half-applied migration) and creates the correct <code>snapshots_metric_item_captured_at_desc_idx</code>.</li>
+
+<li><strong>Reverted <code>pruneSnapshots</code> from <code>runner.ts</code></strong> — kept all history per user direction. <code>scripts/prune-snapshots.ts</code> retained as an offline tool but not wired in.</li>
+
+<li><strong>Pre-aggregated <code>latest_snapshots</code> and <code>latest_old_snapshots</code></strong> (<code>drizzle/0008_latest_snapshots.sql</code>). Replaces every CTE-based latest-value reader with a direct LEFT JOIN against a small pre-aggregated table. Also restores the <code>(+/−N/hr)</code> suffix on the items page card via the <code>latest_old_snapshots</code> table.</li>
+</ol>
+
+<p><strong>Why one fix was not enough.</strong> The listings query had three slow CTE paths that compounded: <code>latest</code>, <code>latest_exists</code>, <code>hour_exists</code>. Each fix eliminated one. The per-fix timing breakdown in §20 shows the contribution. No single change would have brought the listings query from 25–28s to the current cold-cache state; all four (right index, GROUP BY rewrite, dead CTE removal, pre-aggregation) were necessary.</p>
+
+<h3 id="audit-miss">§17.4 Audit miss</h3>
+
+<p>The §14 wording from an earlier draft of this file stated: "No view in this repo displayed <code>existsPerHour</code> (verified: zero matches for <code>existsPerHour</code> in <code>views/</code> and <code>public/</code>)." That audit was wrong. There <em>were</em> two grep matches in <code>public/js/items.js:100-101</code>, and both were active rendering code, not dead code.</p>
+
+<p>The error: the audit searched <code>views/</code> and <code>public/</code> for <code>existsPerHour</code> and counted matches. Two matches in <code>public/js/items.js</code> were found but not read carefully; the auditor interpreted "matches exist" as "dead code references" without verifying. The fix path: any time a grep returns matches in code (not just templates), <strong>read each match</strong>. The matches could be active, could be dead, but you have to read them.</p>
+
+<p>The fix path (Path A from the docs review) restores the display via pre-aggregation. From the user perspective the <code>(+/−N/hr)</code> suffix is back on every card on <code>/items</code>.</p>
+
+<h2 id="planned-next">§18 Planned Next</h2>
+
+<p>(none — all planned work has shipped)</p>
+
+<h2 id="risks-and-caveats">§19 Risks and Caveats</h2>
+
+<ol>
+<li><p><strong><code>latest_snapshots</code> / <code>latest_old_snapshots</code> dual-write atomicity.</strong></p>
+<ul><li><strong>Risk</strong>: if <code>latest_old_snapshots</code> insert fails (e.g. FK violation), the entire <code>runFeed</code> transaction aborts. No <code>snapshots</code> rows commit either. Acceptable: the next sync cycle re-attempts.</li>
+<li><strong>Mitigation</strong>: <code>insertSnapshots</code> (<code>src/db/queries/snapshotsRepo.ts</code>) wraps all three writes in a single <code>db.transaction(...)</code>. The <code>latest_old_snapshots</code> writes are pre-gated in code so a fresh INSERT with no prior conflict is also rejected.</li></ul></li>
+
+<li><p><strong><code>latest_snapshots</code> out-of-order writes.</strong></p>
+<ul><li><strong>Risk</strong>: an out-of-order write (older <code>captured_at</code>) could clobber a newer row's <code>value</code>.</li>
+<li><strong>Mitigation</strong>: <code>ON CONFLICT (item_id, metric) DO UPDATE SET value = CASE WHEN excluded.captured_at &gt;= ${latestSnapshots.capturedAt} THEN excluded.value ELSE ${latestSnapshots.value} END, captured_at = MAX(...)</code>. The CASE keeps the existing value when the incoming row's captured_at is older.</li></ul></li>
+
+<li><p><strong>1-hour gate logic in <code>latest_old_snapshots</code>.</strong></p>
+<ul><li><strong>Risk</strong>: the gate must reject both fresh INSERTs (no prior <code>latest_old_snapshots</code> row) and UPDATEs where the new row isn't ≥1 hour older than <code>latest_snapshots.captured_at</code>. SQL <code>ON CONFLICT DO UPDATE ... WHERE</code> only catches the UPDATE case.</li>
+<li><strong>Mitigation</strong>: gate is enforced in application code (<code>upsertOldLatestSnapshot</code> in <code>src/db/queries/latestSnapshotsRepo.ts</code>). Reads <code>latest_snapshots</code> for the (item, metric) and skips the insert if the captured_at isn't at least 1 hour older, or if no latest row exists yet. Covered by <code>tests/latestSnapshotsRepo.test.ts</code>.</li></ul></li>
+
+<li><p><strong>Cache key enumeration drift.</strong></p>
+<ul><li><strong>Risk</strong>: future cache keys added in <code>src/cache/index.ts</code> or <code>src/services/rapService.ts</code> that aren't in the narrow invalidation list will go stale after a sync.</li>
+<li><strong>Mitigation</strong>: a code comment in <code>src/cache/index.ts</code> listing the three prefixes (<code>items:*</code>, <code>item:*</code>, <code>home:summary</code>) and a grep-test in CI to detect new keys. Or: switch the cache helper to a single <code>cacheSet(scope, key, value)</code> API so the scope is enumerable.</li></ul></li>
+
+<li><p><strong>Concurrent sync + cache flush.</strong></p>
+<ul><li><strong>Risk</strong>: a sync that runs while a request is mid-render could see a cache miss + flushed cache at the same instant.</li>
+<li><strong>Mitigation</strong>: <code>runner.ts:runSync</code> is wrapped in a single-flight guard. The narrow invalidation runs after <code>sync.lastSyncAt</code> is set, so any concurrent reader that beat the invalidate will see the new values on the next request anyway.</li></ul></li>
+
+<li><p><strong>ROW_NUMBER backfill in migration <code>0008</code>.</strong></p>
+<ul><li><strong>Risk</strong>: the backfill is itself a <code>ROW_NUMBER</code> query — slow without an index. The migration runs <code>ensureSchema()</code> before app serves, so the slowness is bounded.</li>
+<li><strong>Mitigation</strong>: the backfill relies on <code>snapshots_unique_idx</code> for the partition. Estimated 30–60s on 1.9M rows per backfill (×2 tables = ~60–120s). Acceptable per user direction.</li></ul></li>
+
+<li><p><strong>WAL lock contention during <code>ensureSchema()</code>.</strong></p>
+<ul><li><strong>Risk</strong>: while the migration runs (DDL + backfill insert), the DB is locked.</li>
+<li><strong>Mitigation</strong>: stop the dev server before applying <code>0008</code>. Documented in <code>scripts/apply-snapshots-index.ts</code>.</li></ul></li>
+
+<li><p><strong>Schema drift between <code>src/db/schema.ts</code>, migrations, and live DB.</strong></p>
+<ul><li><strong>Risk</strong>: per AGENTS.md, "do not assume <code>src/db/schema.ts</code>, migration files, startup schema logic, and the actual SQLite database are all synchronized."</li>
+<li><strong>Mitigation</strong>: every schema edit ships with a migration. Verification: <code>npm run typecheck</code> ensures the schema compiles; running the dev server applies the migration on startup.</li></ul></li>
+
+<li><p><strong>Image CDN round-trip still 0.3–0.6s.</strong></p>
+<ul><li><strong>Risk</strong>: upstream HTTPS latency dominates the item-detail page after the DB fixes. Already mitigated by the 1-hour cache TTL on <code>item:&lt;slug&gt;</code>.</li>
+<li><strong>Mitigation</strong>: 1-hour TTL on item detail. Acceptable.</li></ul></li>
+
+<li><p><strong><code>data/ps99.db</code> vs <code>data/instance/ps99.db</code> divergence.</strong></p>
+<ul><li><strong>Risk</strong>: the instance DB was a copy of an older state; its migration state may not match the dev DB.</li>
+<li><strong>Mitigation</strong>: <code>scripts/apply-snapshots-index.ts</code> brings index state back into sync. Migration <code>0008</code> brings the pre-agg state into sync.</li></ul></li>
+
+<li><p><strong>Future "latest-old value" queries should use <code>ROW_NUMBER</code> with <code>value</code> tie-breaker.</strong></p>
+<ul><li><strong>Convention</strong>: <code>ROW_NUMBER() OVER (PARTITION BY item_id ORDER BY captured_at DESC, value DESC)</code>. The <code>value DESC</code> tie-breaker makes the pick deterministic regardless of row order.</li>
+<li><strong>Note</strong>: this contradicts the GROUP BY pattern used for <code>getLatestValues</code>. For "latest value, full population" queries, <code>MAX + self-join</code> is correct and fast given the unique constraint. For "latest-old value, single partition" queries (where you already have <code>item_id</code> in WHERE), <code>ROW_NUMBER ... ORDER BY captured_at DESC, value DESC</code> is the right pick.</li></ul></li>
+
+<li><p><strong><code>existsPerHour</code> regression risk in client-side rendering.</strong></p>
+<ul><li><strong>Risk</strong>: features rendered in <code>public/js/*.js</code> are not visible in EJS templates. Future audit-by-grep on <code>views/</code> will miss them.</li>
+<li><strong>Mitigation</strong>: §17.4 documents the prior miss. Code review checklist now includes "if a grep returns N matches, read all N matches."</li></ul></li>
+</ol>
+
+<h2 id="measured-outcomes">§20 Measured Outcomes</h2>
+
+<p>Two tables — overall before/after, and per-fix contribution.</p>
+
+<h3>Before / after (compact)</h3>
+
+<table class="grid">
+<tr><th>Path</th><th>Pre-fix</th><th>Current (post-<code>0008</code>)</th></tr>
+<tr><td class="mono">listings (cold cache)</td><td class="num">25–28s</td><td class="num">&lt;200ms</td></tr>
+<tr><td class="mono">count (cold cache)</td><td class="num">11–13s</td><td class="num">&lt;200ms</td></tr>
+<tr><td class="mono">variants</td><td class="num">11.5s</td><td class="num">&lt;100ms</td></tr>
+<tr><td class="mono">loadHistory</td><td class="num">4.4s (lock)</td><td class="num">&lt;1ms</td></tr>
+<tr><td class="mono">getLatestValues</td><td class="num">0.9s</td><td class="num">&lt;10ms</td></tr>
+<tr><td class="mono">item detail (9 sub-queries, cold)</td><td class="num">30–40s</td><td class="num">&lt;500ms</td></tr>
+<tr><td class="mono">item detail (cache hit)</td><td class="num">n/a</td><td class="num">1–5ms</td></tr>
+<tr><td class="mono">image round-trip</td><td class="num">unchanged</td><td class="num">0.3–0.6s</td></tr>
+</table>
+
+<h3>Per-fix contribution</h3>
+
+<table class="grid">
+<tr><th>Path</th><th>Pre-fix</th><th>After step 1 (right index)</th><th>After step 2 (GROUP BY)</th><th>After step 3 (no <code>hour_exists</code>)</th><th>After step 4 (<code>0008</code> pre-agg)</th></tr>
+<tr><td class="mono"><code>hour_exists</code> CTE alone</td><td class="num">22.9s</td><td class="num">22.9s</td><td class="num">22.9s</td><td class="num">n/a</td><td class="num">n/a</td></tr>
+<tr><td class="mono"><code>latest_exists</code> CTE alone</td><td class="num">23.4s</td><td class="num">23.4s</td><td class="num">0.4s</td><td class="num">0.4s</td><td class="num">n/a (PK join)</td></tr>
+<tr><td class="mono"><code>latest</code> CTE alone</td><td class="num">0.9s</td><td class="num">0.05s</td><td class="num">0.05s</td><td class="num">0.05s</td><td class="num">n/a (PK join)</td></tr>
+<tr><td class="mono"><code>listRowsFiltered</code> total</td><td class="num">25–28s</td><td class="num">25–28s</td><td class="num">5–8s</td><td class="num">1.5–3s</td><td class="num">&lt;200ms</td></tr>
+</table>
+
+<p>All numbers measured live on <code>data/ps99.db</code> (1.92M snapshots, 17,755 items) using <code>sqlite3</code> CLI.</p>
+
+<footer>
+  <p>Diagnostic + resolution log · ps99-values · 2026-09-05 → 2026-09-06</p>
+  <p>See <code>ai/plans/database-query-performance.md</code> for the Markdown source of this report.</p>
+</footer>
+
+</div>
+</body>
+</html>
